@@ -1,0 +1,28 @@
+import cv2
+
+class DetectionResult:
+    def __init__(self, boxes, density, hazards):
+        self.boxes = boxes
+        self.density = density
+        self.hazards = hazards
+
+def run_inference(image_path: str) -> DetectionResult:
+    img = cv2.imread(image_path)
+    if img is None:
+        raise ValueError(f"Image not found: {image_path}")
+
+    # Mock detections (replace with YOLOv8 later)
+    detections = [
+        {"cls": "car", "conf": 0.9},
+        {"cls": "ambulance", "conf": 0.85},
+        {"cls": "pothole", "conf": 0.8},
+    ]
+
+    density = {}
+    hazards = []
+    for d in detections:
+        density[d["cls"]] = density.get(d["cls"], 0) + 1
+        if d["cls"] in ("pothole", "waterlogging", "accident"):
+            hazards.append(d["cls"])
+
+    return DetectionResult(detections, density, hazards)

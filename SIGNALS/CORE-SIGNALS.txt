@@ -1,0 +1,6 @@
+def apply_event(event):
+    if event["type"] == "ambulance_detected":
+        return {"action": "green_corridor", "details": "Pre-clear signals"}
+    if event["type"].startswith("hazard_"):
+        return {"action": "reroute", "hazard": event["type"]}
+    return {"action": "noop"}

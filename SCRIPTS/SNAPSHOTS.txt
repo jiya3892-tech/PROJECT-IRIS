@@ -1,0 +1,14 @@
+import requests
+
+def send(camera_id, image_path):
+    with open(image_path, "rb") as f:
+        resp = requests.post(
+            "http://127.0.0.1:8000/ingest_snapshot",
+            files={"file": ("image.jpg", f, "image/jpeg")},
+            data={"camera_id": camera_id}
+        )
+    print(resp.json())
+
+if __name__ == "__main__":
+    # Example: simulate snapshot from camera CAM_J1
+    send("CAM_J1", "data/sample.jpg")

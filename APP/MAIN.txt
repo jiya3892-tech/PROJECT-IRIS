@@ -1,0 +1,35 @@
+from fastapi import FastAPI, UploadFile, Form
+from fastapi.middleware.cors import CORSMiddleware
+import tempfile, os
+from core.detector import run_inference
+from core.events import build_events
+from core.signals import apply_event
+
+app = FastAPI(title="IRIS API")
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=["*"], allow_credentials=True, allow_methods=["*"], allow_headers=["*"],
+)
+
+EVENTS = []
+HAZARDS = []
+CONGESTION = {}
+
+@app.post("/ingest_snapshot")
+async def ingest_snapshot(camera_id: str = Form(...), file: UploadFile = None):
+    if file is None:
+        return {"status": "error", "message": "file required"}
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix=".jpg") as tmp:
+        tmp.write(await file.read())
+        path = tmp.name
+
+    det = run_inference(path)
+    os.remove(path)
+
+    evs = build_events(camera_id, det)
+    actions = [apply_event(e) for e in evs]
+
+    EVENTS.extend(evs)
+    return {"status": "ok", "detections": det.density, "hazards": det.hazards, "events": evs, "actions": actions}

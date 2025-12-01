@@ -1,0 +1,20 @@
+from datetime import datetime
+
+def build_events(camera_id, det):
+    events = []
+    if det.density.get("ambulance", 0) > 0:
+        events.append({
+            "type": "ambulance_detected",
+            "camera_id": camera_id,
+            "timestamp": datetime.utcnow().isoformat(),
+            "recommended_action": "green_corridor"
+        })
+    if det.hazards:
+        for hz in det.hazards:
+            events.append({
+                "type": f"hazard_{hz}",
+                "camera_id": camera_id,
+                "timestamp": datetime.utcnow().isoformat(),
+                "recommended_action": "notify_authority"
+            })
+    return events
